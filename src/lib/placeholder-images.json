@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "steampunk-clock",
+      "description": "An intricate steampunk clock with glowing tubes",
+      "imageUrl": "https://images.unsplash.com/photo-1605143185597-9fe1a8065fbb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzdGVhbXB1bmslMjBjbG9ja3xlbnwwfHx8fDE3NjU1NDkzNjR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "steampunk clock"
+    },
+    {
+      "id": "steampunk-airship",
+      "description": "A grand steampunk airship against a cloudy sky",
+      "imageUrl": "https://images.unsplash.com/photo-1548432678-bac0d8c9fcff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdGVhbXB1bmslMjBhaXJzaGlwfGVufDB8fHx8MTc2NTU0NDY4NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "steampunk airship"
+    },
+    {
+      "id": "theme-preview-hero",
+      "description": "A dramatic steampunk cityscape for theme preview",
+      "imageUrl": "https://images.unsplash.com/photo-1641724537064-a0c6cf5b0620?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzdGVhbXB1bmslMjBjaXR5fGVufDB8fHx8MTc2NTQ5NDE0N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "steampunk city"
+    },
+    {
+      "id": "placeholder-new",
+      "description": "A generic placeholder for new posts",
+      "imageUrl": "https://images.unsplash.com/photo-1607827448387-a67db1383b59?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwbGFjZWhvbGRlcnxlbnwwfHx8fDE3NjU1NDkzNjR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "placeholder"
+    }
+  ]
 }

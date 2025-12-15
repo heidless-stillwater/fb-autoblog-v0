@@ -1,0 +1,182 @@
+/**
+ * @file firestore.rules
+ * @description Security rules for the Steampunk AutoBlogger Firestore database.
+ *
+ * ## Core Philosophy
+ * This ruleset implements a hybrid security model designed for a content management system.
+ * It combines a strict user-ownership model for author-specific content (profiles and posts)
+ * with a role-based access control (RBAC) system for global, administrative data (settings, themes).
+ * Public access is granted on a granular level, specifically for blog posts marked as 'live'.
+ *
+ * ## Data Structure
+ * - Author-specific data, such as profiles and posts, is nested under `/authors/{authorId}`. This structure
+ *   naturally scopes access and simplifies ownership checks.
+ * - Global data, such as media assets, application settings, and themes, are stored in top-level collections
+ *   to decouple them from any single user's data tree.
+ * - Administrative roles are managed in a dedicated `/roles_admin` collection.
+ *
+ * ## Key Security Decisions
+ * - **Admin Roles**: Admin privileges are granted based on the existence of a user's UID as a document
+ *   in the `/roles_admin` collection. This "existence over content" pattern provides a simple and secure
+ *   way to manage database-wide permissions.
+ * - **Public vs. Private Posts**: A `state` field ('live' vs. 'draft') on post documents controls public visibility.
+ *   `get` requests are public for 'live' posts, but `list` operations are restricted to the author to prevent
+ *   leaking the existence of draft posts.
+ * - **No User Enumeration**: Listing the top-level `/authors` collection is explicitly disallowed to protect user privacy.
+ * - **Secure Default for Media**: The `/media` collection defaults to read-only access for all users, with writes
+ *   disabled until a proper ownership field (e.g., `authorId`) is added to the data model to securely
+ *   attribute uploads to a specific user.
+ *
+ * ## Denormalization for Authorization
+ * - The primary example is nesting `posts` under `/authors/{authorId}`. This path-based ownership removes the
+ *   need for expensive `get` calls to parent documents in rules.
+ * - The `Post` document itself contains a denormalized `authorId` field. Rules enforce that this field matches
+ *   the `authorId` in the path, ensuring relational integrity and preventing documents from being moved between authors.
+ *
+ * ## Structural Segregation
+ * - While public (`live`) and private (`draft`) posts coexist in the same collection, their access is segregated
+ *   at the operation level. `get` rules inspect the `state` field to differentiate access, while `list` rules
+ *-   remain private to the owner, upholding the principle of not filtering via rules.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for improved readability and reuse.
+
+    /**
+     * Checks if a user is signed in.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the requesting user is an administrator.
+     * Admin status is conferred by the existence of a document for the user in the `/roles_admin` collection.
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Checks if the requesting user's UID matches the provided userId.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the requesting user is the owner OR an administrator.
+     */
+    function isOwnerOrAdmin(userId) {
+      return isOwner(userId) || isAdmin();
+    }
+
+    /**
+     * @description Rules for author profiles.
+     * @path /authors/{authorId}
+     * @allow (create) A new user creating their own author profile document.
+     * @deny (list) An anonymous user attempting to list all author profiles.
+     * @principle Restricts access to a user's own data tree and allows self-creation of a profile.
+     */
+    match /authors/{authorId} {
+      allow get: if isOwnerOrAdmin(authorId);
+      allow list: if false;
+      allow create: if isOwner(authorId) && request.resource.data.id == authorId;
+      allow update: if isOwnerOrAdmin(authorId) && resource != null && request.resource.data.id == resource.data.id;
+      allow delete: if isOwnerOrAdmin(authorId) && resource != null;
+
+      /**
+       * @description Rules for blog posts, nested under an author.
+       * @path /authors/{authorId}/posts/{postId}
+       * @allow (get) An anonymous user reading a post where `state` is 'live'.
+       * @deny (update) A user trying to update another user's post.
+       * @principle Enforces document ownership for writes and provides conditional public read access.
+       */
+      match /posts/{postId} {
+        allow get: if (resource != null && resource.data.state == 'live') || isOwnerOrAdmin(authorId);
+        allow list: if isOwnerOrAdmin(authorId);
+        allow create: if isOwnerOrAdmin(authorId) && request.resource.data.authorId == authorId;
+        allow update: if isOwnerOrAdmin(authorId) && resource != null && request.resource.data.authorId == resource.data.authorId;
+        allow delete: if isOwnerOrAdmin(authorId) && resource != null;
+      }
+    }
+
+    /**
+     * @description Rules for media files.
+     * @path /media/{mediaId}
+     * @allow (get, list) Any user, signed-in or anonymous, can read media files.
+     * @deny (create) Any user attempting to upload a new media file.
+     * @principle Public read access is granted, but writes are disabled as a security precaution.
+     *           // CRITICAL: Cannot implement owner-only writes. The 'Media' entity is missing an 'ownerId' or 'authorId' field.
+     */
+    match /media/{mediaId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow update: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+    }
+
+    /**
+     * @description Rules for global application settings. Admin-only access.
+     * @path /settings/{settingsId}
+     * @allow (get, create, update, delete) An administrator performing any operation on settings.
+     * @deny (get, create, update, delete) Any non-administrator attempting to access settings.
+     * @principle Restricts access to a global configuration resource to authorized admin users.
+     */
+    match /settings/{settingsId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for website themes. Admin-only access.
+     * @path /themes/{themeId}
+     * @allow (get, create, update, delete) An administrator performing any operation on themes.
+     * @deny (get, create, update, delete) Any non-administrator attempting to access themes.
+     * @principle Restricts access to a global configuration resource to authorized admin users.
+     */
+    match /themes/{themeId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for AI-generated blog topics. Admin-only access.
+     * @path /blog_topics/{blogTopicId}
+     * @allow (get, create, update, delete) An administrator managing blog topics.
+     * @deny (get, create, update, delete) Any non-administrator attempting to access blog topics.
+     * @principle Restricts access to an internal feature's data to authorized admin users.
+     */
+    match /blog_topics/{blogTopicId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for the admin roles collection. This collection is read-only for admins and non-writable from the client.
+     * @path /roles_admin/{uid}
+     * @allow (get, list) An administrator viewing the list of other admins.
+     * @deny (create, update, delete) Any client attempting to modify admin roles.
+     * @principle Secures the role-granting mechanism itself, ensuring roles can only be managed server-side.
+     */
+    match /roles_admin/{uid} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

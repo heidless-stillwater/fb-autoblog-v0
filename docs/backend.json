@@ -1,0 +1,364 @@
+{
+  "entities": {
+    "Post": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Post",
+      "type": "object",
+      "description": "Represents a blog post with its content, metadata, and associated files.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Post entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the blog post."
+        },
+        "content": {
+          "type": "string",
+          "description": "The main content of the blog post, likely in Markdown format."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Reference to Author. (Relationship: Author 1:N Post)"
+        },
+        "heroImageId": {
+          "type": "string",
+          "description": "Reference to the Media entity representing the hero image. (Relationship: Media 1:N Post (hero image))"
+        },
+        "attachmentIds": {
+          "type": "array",
+          "description": "References to Media entities representing attachments. (Relationship: Media 1:N Post (attachments))",
+          "items": {
+            "type": "string"
+          }
+        },
+        "state": {
+          "type": "string",
+          "description": "The current state of the blog post (e.g., 'live', 'draft')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the post was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the post was last updated.",
+          "format": "date-time"
+        },
+        "scheduledFor": {
+          "type": "string",
+          "description": "Timestamp indicating when the post is scheduled to go live, used by the AutoBlog feature.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "authorId",
+        "state",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Media": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Media",
+      "type": "object",
+      "description": "Represents a media file (image, video, document) uploaded to the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Media entity."
+        },
+        "filename": {
+          "type": "string",
+          "description": "The original filename of the media file."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL where the media file is stored.",
+          "format": "uri"
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "The MIME type of the media file (e.g., 'image/jpeg', 'application/pdf')."
+        },
+        "size": {
+          "type": "number",
+          "description": "The size of the media file in bytes."
+        },
+        "uploadDate": {
+          "type": "string",
+          "description": "Timestamp indicating when the media file was uploaded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "filename",
+        "url",
+        "mimeType",
+        "size",
+        "uploadDate"
+      ]
+    },
+    "Author": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Author",
+      "type": "object",
+      "description": "Represents a user who can create and manage blog posts.  Authentication system data should be maintained outside of this model.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Author entity."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the author."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the author.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "displayName",
+        "email"
+      ]
+    },
+    "Settings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Settings",
+      "type": "object",
+      "description": "Represents application settings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Settings entity."
+        },
+        "themeId": {
+          "type": "string",
+          "description": "Reference to the Theme entity to store current theme."
+        },
+        "option1": {
+          "type": "string",
+          "description": "Placeholder parameter 1."
+        },
+        "option2": {
+          "type": "number",
+          "description": "Placeholder parameter 2."
+        },
+        "option3": {
+          "type": "boolean",
+          "description": "Placeholder parameter 3."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "Theme": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Theme",
+      "type": "object",
+      "description": "Represents a website theme.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Theme entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the theme."
+        },
+        "inspirationUrl": {
+          "type": "string",
+          "description": "Inspiration URL or image for the theme.",
+          "format": "uri"
+        },
+        "primaryColor": {
+          "type": "string",
+          "description": "Hex code for primary color."
+        },
+        "backgroundColor": {
+          "type": "string",
+          "description": "Hex code for background color."
+        },
+        "accentColor": {
+          "type": "string",
+          "description": "Hex code for accent color."
+        },
+        "bodyFont": {
+          "type": "string",
+          "description": "Body font."
+        },
+        "headlineFont": {
+          "type": "string",
+          "description": "Headline font."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "BlogTopic": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BlogTopic",
+      "type": "object",
+      "description": "Represents a blog topic generated by AI for the AutoBlog feature.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BlogTopic entity."
+        },
+        "topic": {
+          "type": "string",
+          "description": "The generated blog topic."
+        },
+        "generatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the topic was generated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "topic",
+        "generatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/authors/{authorId}",
+        "definition": {
+          "entityName": "Author",
+          "schema": {
+            "$ref": "#/backend/entities/Author"
+          },
+          "description": "Stores author profiles.  Authentication system data is maintained outside of this model.",
+          "params": [
+            {
+              "name": "authorId",
+              "description": "The unique identifier for the author."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/authors/{authorId}/posts/{postId}",
+        "definition": {
+          "entityName": "Post",
+          "schema": {
+            "$ref": "#/backend/entities/Post"
+          },
+          "description": "Stores blog posts for each author. Includes denormalized 'authorId' for authorization independence.",
+          "params": [
+            {
+              "name": "authorId",
+              "description": "The unique identifier for the author."
+            },
+            {
+              "name": "postId",
+              "description": "The unique identifier for the post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/media/{mediaId}",
+        "definition": {
+          "entityName": "Media",
+          "schema": {
+            "$ref": "#/backend/entities/Media"
+          },
+          "description": "Stores media files (images, videos, documents) uploaded to the application.",
+          "params": [
+            {
+              "name": "mediaId",
+              "description": "The unique identifier for the media file."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/settings/{settingsId}",
+        "definition": {
+          "entityName": "Settings",
+          "schema": {
+            "$ref": "#/backend/entities/Settings"
+          },
+          "description": "Stores application settings.",
+          "params": [
+            {
+              "name": "settingsId",
+              "description": "The unique identifier for the settings."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/themes/{themeId}",
+        "definition": {
+          "entityName": "Theme",
+          "schema": {
+            "$ref": "#/backend/entities/Theme"
+          },
+          "description": "Stores website themes.",
+          "params": [
+            {
+              "name": "themeId",
+              "description": "The unique identifier for the theme."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/blog_topics/{blogTopicId}",
+        "definition": {
+          "entityName": "BlogTopic",
+          "schema": {
+            "$ref": "#/backend/entities/BlogTopic"
+          },
+          "description": "Stores AI-generated blog topics for the AutoBlog feature.",
+          "params": [
+            {
+              "name": "blogTopicId",
+              "description": "The unique identifier for the blog topic."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{uid}",
+        "definition": {
+          "entityName": "roles_admin",
+          "schema": {
+            "$ref": "#/backend/entities/Author"
+          },
+          "description": "Collection to store UIDs of admin users. Existence of a document grants admin privileges (DBAC).",
+          "params": [
+            {
+              "name": "uid",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support a mobile-first WordPress clone ('Steampunk AutoBlogger') with features like full CRUD on blog posts, media management, an AutoBlog system with AI-generated content, and theme customization. The structure prioritizes Authorization Independence, DBAC (Database Auth Based Control), QAPs (Rules Are Not Filters), and overall debuggability.\n\n**Authorization Independence:** The design eliminates hierarchical authorization dependencies by denormalizing authorization context. For instance, the `posts` collection is located under the `/authors/{authorId}/posts/{postId}` path, ensuring that each post's access control is tied directly to its author (owner). This eliminates the need for `get()` calls in security rules to check parent document attributes, which is critical for atomic operations and easier debugging. Similarly, the `media` are stored at the top level collection, and access to media assets are granted for the user based on `authorId`. This eliminates hierarchical dependencies. Settings and Themes are also top level collections with access restrictions based on the user's roles.\n\n**QAPs (Rules Are Not Filters):** The structure supports secure list operations by segregating data based on access needs. Publicly visible posts ('live' state) are in `/authors/{authorId}/posts/{postId}`, while drafts are also in `/authors/{authorId}/posts/{postId}` but can be filtered based on the post's `state` within the security rules. Media is stored in `/media/{mediaId}`, accessible to only the author who created the media or posts that refer to the media. The roles collections `/roles_admin/{uid}` allow listing of admins. This segregation, combined with explicit state modeling (using the `state` field), enables secure and efficient `list` operations.\n\n**DBAC (Database Auth Based Control):** Global roles are managed using the \"Existence over Content\" principle. The `/roles_admin/{uid}` collection is used to grant admin privileges. The existence of a document with the user's UID in this collection confers admin status. This is preferred over storing roles as custom claims or within user documents, simplifying security rules and role management.\n\n**Data Clarity and Predictability:** Explicit state modeling is used via the `state` field in the `Post` entity. All documents within a collection share the same security requirements (Structural Segregation), simplifying rules. Naming conventions are semantic and consistent (e.g., `authorId`, `postId`)."
+  }
+}
